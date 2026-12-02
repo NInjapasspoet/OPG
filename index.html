@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>แกรนด์ไลน์ อู้งาน Idle — Grand Line Desk Idle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Kanit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            nautical: {
+              950: '#070b14',
+              900: '#0c1322',
+              800: '#152036',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Kanit', sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0c1322; }
+    ::-webkit-scrollbar-thumb { background: #263654; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b527c; }
+    .game-canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+    .btn-press { transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .btn-press:active:not(:disabled) { transform: scale(0.96); }
+    @keyframes hakiPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { box-shadow: 0 0 14px 2px rgba(225, 29, 72, 0.3); }
+    }
+    .haki-ready { animation: hakiPulse 1.8s infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-nautical-950 text-slate-100 flex flex-col items-center justify-start p-2 sm:p-4 select-none">
+
+  <!-- =========================================================
+       BOSS KEY / STEALTH OVERLAY (โหมดพรางตัว: System & Excel Monitor)
+       ========================================================= -->
+  <div id="stealthOverlay" class="hidden fixed inset-0 z-50 bg-[#0d1117] text-[#c9d1d9] font-mono flex flex-col p-4 sm:p-6 overflow-y-auto">
+    <div id="stealthReturnBanner" class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4 cursor-pointer hover:bg-slate-900/60 p-2 rounded-lg transition" title="คลิกที่นี่ หรือกดปุ่ม B เพื่อกลับเข้าสู่เกม">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-sm font-semibold text-slate-200">Q4_Financial_Sync.xlsx — System Performance & Excel Data Monitor</span>
+      </div>
+      <div class="text-xs text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded">
+        กดปุ่ม <span class="text-emerald-400 font-bold">B</span> หรือคลิกแถบนี้เพื่อกลับเข้าเกม
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+      <div class="bg-[#161b22] border border-slate-800 rounded-lg p-4">
+        <div class="text-xs text-slate-400 mb-1">CPU LOAD (EXCEL WORKER)</div>
+        <div id="fakeCpuText" class="text-2xl font-bold text-emerald-400 mb-2">21.4%</div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="fakeCpuBar" class="h-full bg-emerald-500 transition-all duration-700" style="width: 22%"></div>
+        </div>
+      </div>
+      <div class="bg-[#161b22] border border-slate-800 rounded-lg p-4">
+        <div class="text-xs text-slate-400 mb-1">ROWS PROCESSED (BATCH)</div>
+        <div id="fakeRowsText" class="text-2xl font-bold text-sky-400 mb-2">142,890</div>
+        <div class="text-xs text-slate-500">Auto-recalculation: Active (0 errors)</div>
+      </div>
+      <div class="bg-[#161b22] border border-slate-800 rounded-lg p-4">
+        <div class="text-xs text-slate-400 mb-1">PIPELINE STATUS</div>
+        <div class="text-2xl font-bold text-amber-400 mb-2">SYNCING...</div>
+        <div class="text-xs text-slate-500">Region: ap-southeast-1 • 12ms</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+      <!-- Fake Excel Table -->
+      <div class="bg-[#161b22] border border-slate-800 rounded-lg p-3 overflow-x-auto">
+        <div class="text-xs text-slate-400 uppercase mb-2 border-b border-slate-800 pb-1.5">Sheet1: Regional Revenue Forecast</div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="text-slate-400 border-b border-slate-800">
+              <th class="py-1.5 px-2">ID</th>
+              <th class="py-1.5 px-2">Region</th>
+              <th class="py-1.5 px-2 text-right">Target (THB)</th>
+              <th class="py-1.5 px-2 text-right">Variance</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60 text-slate-300">
+            <tr><td class="py-1.5 px-2">R-01</td><td class="py-1.5 px-2">East Blue</td><td class="py-1.5 px-2 text-right">1,240,500</td><td class="py-1.5 px-2 text-right text-emerald-400">+4.2%</td></tr>
+            <tr><td class="py-1.5 px-2">R-02</td><td class="py-1.5 px-2">Alabasta</td><td class="py-1.5 px-2 text-right">2,890,000</td><td class="py-1.5 px-2 text-right text-emerald-400">+8.7%</td></tr>
+            <tr><td class="py-1.5 px-2">R-03</td><td class="py-1.5 px-2">Water 7</td><td class="py-1.5 px-2 text-right">3,410,200</td><td class="py-1.5 px-2 text-right text-emerald-400">+6.1%</td></tr>
+            <tr><td class="py-1.5 px-2">R-04</td><td class="py-1.5 px-2">Dressrosa</td><td class="py-1.5 px-2 text-right">4,120,000</td><td class="py-1.5 px-2 text-right text-amber-400">+1.9%</td></tr>
+            <tr><td class="py-1.5 px-2">R-05</td><td class="py-1.5 px-2">Wano Kuni</td><td class="py-1.5 px-2 text-right">6,780,900</td><td class="py-1.5 px-2 text-right text-emerald-400">+12.4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Fake Logs -->
+      <div class="bg-[#161b22] border border-slate-800 rounded-lg p-3 flex flex-col min-h-[200px]">
+        <div class="text-xs text-slate-400 uppercase mb-2 border-b border-slate-800 pb-1.5">Background Sync Logs</div>
+        <div id="fakeLogs" class="text-xs text-slate-400 space-y-1 overflow-y-auto flex-1">
+          <div>[INFO] Workbook formula engine initialized.</div>
+          <div>[INFO] Background worker active — zero blocking threads.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN GAME CONTAINER
+       ========================================================= -->
+  <div id="gameApp" class="w-full max-w-5xl bg-nautical-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-nautical-950/90 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center shadow-lg border border-amber-300/30 text-lg">
+          🏴‍☠️
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100 leading-tight">แกรนด์ไลน์ <span class="text-amber-400">อู้งาน Idle</span></h1>
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 leading-tight">
+            <span id="uiClassBadge" class="text-sky-300 font-medium">กัปตัน</span>
+            <span>•</span>
+            <span>ค่าหัว: <span id="uiBounty" class="font-mono font-bold text-amber-300">฿ 30,000,000</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currencies & Quick Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Berry -->
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-amber-500/30 px-2.5 py-1.5 rounded-xl" title="เบรี (เงินสำหรับอัปเกรดและซื้ออาวุธ)">
+          <span class="text-amber-400 text-xs font-bold">฿</span>
+          <span id="uiBerry" class="font-mono font-bold text-sm text-amber-300">0</span>
+        </div>
+        <!-- Devil Fruit Essence -->
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-purple-500/30 px-2.5 py-1.5 rounded-xl" title="แก่นผลปีศาจ (ดรอปจากบอส ใช้สุ่ม/ปลุกพลังผลปีศาจ)">
+          <span class="text-purple-400 text-sm">🍇</span>
+          <span id="uiEssence" class="font-mono font-bold text-sm text-purple-300">0</span>
+        </div>
+
+        <!-- Speed 1x / 2x / 3x -->
+        <button id="btnSpeed" class="btn-press px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300" title="ปรับความเร็วเกม 1x / 2x / 3x">
+          ⚡ 1x
+        </button>
+
+        <!-- Sound Toggle (Muted by default) -->
+        <button id="btnAudio" class="btn-press px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          🔇 ปิดเสียง
+        </button>
+
+        <!-- Boss Key / Stealth Mode -->
+        <button id="btnStealth" class="btn-press px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-950/75 hover:bg-rose-900 border border-rose-500/40 text-rose-200" title="พรางตัวเป็นหน้าจอ Excel & System Monitor (คีย์ลัด: ปุ่ม B)">
+          🕵️ พรางตัว (B)
+        </button>
+      </div>
+    </header>
+
+    <!-- BATTLE ARENA (HTML5 CANVAS) -->
+    <section class="relative w-full h-56 sm:h-64 md:h-72 bg-nautical-950 border-b border-slate-800 overflow-hidden">
+      <canvas id="arenaCanvas" class="game-canvas"></canvas>
+
+      <!-- Top HUD Overlay -->
+      <div class="pointer-events-none absolute top-2.5 left-3 right-3 flex items-start justify-between gap-2">
+        <!-- Stage & Player HP -->
+        <div class="bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1.5 min-w-[155px] sm:min-w-[200px]">
+          <div class="flex items-center gap-2">
+            <span id="uiSeaBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">อีสต์บลู</span>
+            <span id="uiStageText" class="text-xs sm:text-sm font-bold text-slate-100">ด่าน 1</span>
+            <span id="uiWaveText" class="text-[10px] font-mono text-slate-400 ml-auto">0/5</span>
+          </div>
+          <!-- Player HP Bar -->
+          <div class="mt-1.5 flex items-center gap-1.5">
+            <span class="text-[10px] text-emerald-400 font-bold">HP</span>
+            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="uiHeroHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150" style="width: 100%"></div>
+            </div>
+          </div>
+          <div id="uiHeroHpText" class="text-[10px] font-mono text-slate-400 mt-0.5">100 / 100</div>
+        </div>
+
+        <!-- Enemy / Boss Info -->
+        <div class="bg-slate-950/80 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1.5 text-right min-w-[155px] sm:min-w-[210px]">
+          <div class="flex items-center justify-end gap-1.5">
+            <span id="uiBossBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40">BOSS</span>
+            <span id="uiEnemyName" class="text-xs sm:text-sm font-semibold text-slate-100 truncate">โจรสลัดฝึกหัด</span>
+          </div>
+          <div id="uiEnemyBounty" class="text-[10px] font-mono text-amber-300/90">WANTED ฿ 5,000,000</div>
+          <div class="mt-1 w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="uiEnemyHpBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-150" style="width: 100%"></div>
+          </div>
+          <div id="uiEnemyHpText" class="text-[10px] font-mono text-slate-300 mt-0.5">100 / 100</div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD Overlay: Equipped Gear & DPS -->
+      <div class="pointer-events-none absolute bottom-2 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-2">
+          <div class="bg-slate-950/75 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-800 text-slate-200">
+            DPS: <span id="uiDps" class="font-mono font-bold text-emerald-400">0</span>/วิ
+          </div>
+          <div class="bg-slate-950/75 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 hidden sm:block">
+            🍇 <span id="uiEquippedFruitName" class="text-purple-300 font-medium">ยังไม่กินผลปีศาจ</span>
+          </div>
+          <div class="bg-slate-950/75 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 hidden md:block">
+            ⚔️ <span id="uiEquippedWeaponName" class="text-amber-300 font-medium">ท่อเหล็ก</span>
+          </div>
+        </div>
+        <div class="bg-slate-950/75 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-800 text-slate-400 hidden sm:block">
+          💡 คลิกที่ศัตรูเพื่อช่วยโจมตีได้!
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE SKILLS & AUTOMATION BAR -->
+    <section class="bg-nautical-900 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+      <!-- 2 Active Skills: Devil Fruit Skill + Conqueror's Haki -->
+      <div class="grid grid-cols-2 gap-2 flex-1">
+        <!-- Devil Fruit Skill -->
+        <button id="btnFruitSkill" class="btn-press relative overflow-hidden bg-slate-800/90 hover:bg-slate-800 border border-purple-500/40 rounded-xl p-2 text-left flex items-center gap-2.5">
+          <div id="uiFruitSkillIcon" class="text-xl shrink-0">🍇</div>
+          <div class="min-w-0">
+            <div id="uiFruitSkillName" class="text-xs font-bold text-purple-300 truncate">สกิลผลปีศาจ (ยังไม่มี)</div>
+            <div id="uiFruitSkillStatus" class="text-[10px] font-mono text-slate-400">สุ่มผลปีศาจก่อน</div>
+          </div>
+          <div id="uiFruitSkillCd" class="hidden absolute inset-0 bg-slate-950/80 flex items-center justify-center font-mono text-xs font-bold text-slate-200"></div>
+        </button>
+
+        <!-- Conqueror's Haki Skill -->
+        <button id="btnHakiSkill" class="btn-press relative overflow-hidden bg-slate-800/90 hover:bg-slate-800 border border-rose-500/40 rounded-xl p-2 text-left flex items-center gap-2.5">
+          <div class="text-xl shrink-0">👑</div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-rose-300 truncate">ฮาคิราชันย์ (Haoshoku)</div>
+            <div id="uiHakiSkillStatus" class="text-[10px] font-mono text-slate-400">อัปฮาคิราชันย์ Lv.1</div>
+          </div>
+          <div id="uiHakiSkillCd" class="hidden absolute inset-0 bg-slate-950/80 flex items-center justify-center font-mono text-xs font-bold text-slate-200"></div>
+        </button>
+      </div>
+
+      <!-- Auto Toggles -->
+      <div class="flex items-center justify-around md:justify-end gap-4 bg-nautical-950/80 border border-slate-800 rounded-xl px-3.5 py-2">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <span class="text-xs font-medium text-slate-300">ออโต้สกิล</span>
+          <div class="relative inline-block w-9 h-5">
+            <input type="checkbox" id="toggleAutoSkill" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+          </div>
+        </label>
+        <div class="w-px h-5 bg-slate-800"></div>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <span class="text-xs font-medium text-slate-300">ออโต้อัปเกรด</span>
+          <div class="relative inline-block w-9 h-5">
+            <input type="checkbox" id="toggleAutoUpgrade" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="flex overflow-x-auto bg-nautical-950/70 border-b border-slate-800 px-3 sm:px-5 pt-2 gap-1.5">
+      <button data-tab="haki" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-slate-800 bg-nautical-900 text-amber-400">
+        ⚡ ฮาคิ & สเตตัส
+      </button>
+      <button data-tab="fruits" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent text-slate-400 hover:text-slate-200">
+        🍇 ผลปีศาจ
+      </button>
+      <button data-tab="weapons" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent text-slate-400 hover:text-slate-200">
+        ⚔️ อาวุธ
+      </button>
+      <button data-tab="classes" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent text-slate-400 hover:text-slate-200">
+        🧭 อาชีพ
+      </button>
+      <button data-tab="stats" class="tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent text-slate-400 hover:text-slate-200">
+        📊 สถิติ & เซฟ
+      </button>
+    </nav>
+
+    <!-- TAB CONTENT AREA -->
+    <main class="p-3 sm:p-5 bg-nautical-900/75 min-h-[300px]">
+      <!-- TAB 1: HAKI & STATS -->
+      <div id="tab-haki" class="tab-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- TAB 2: DEVIL FRUITS -->
+      <div id="tab-fruits" class="tab-panel hidden space-y-4">
+        <!-- Gacha Banner -->
+        <div class="bg-gradient-to-r from-purple-950/70 via-slate-900 to-indigo-950/70 border border-purple-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-purple-200 flex items-center gap-2">🍇 สุ่มผลปีศาจ (Devil Fruit Gacha)</h2>
+            <p class="text-xs text-slate-300 mt-0.5">สุ่มรับผลปีศาจสายพารามีเซีย โรเกีย หรือโซออนมายา! หากได้ผลซ้ำจะได้รับ <span class="text-purple-300 font-semibold">+2 แก่นผลปีศาจ</span> สำหรับปลุกพลังตื่นรู้</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btnGachaBerry" class="btn-press px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg">
+              🎲 สุ่มด้วยเบรี (฿ <span id="uiGachaBerryCost">500</span>)
+            </button>
+            <button id="btnGachaEssence" class="btn-press px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-lg">
+              🍇 สุ่มด้วยแก่น (3 แก่น)
+            </button>
+          </div>
+        </div>
+        <!-- Fruit List -->
+        <div id="fruitList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- TAB 3: WEAPONS -->
+      <div id="tab-weapons" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- TAB 4: CLASSES -->
+      <div id="tab-classes" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- TAB 5: STATS & SAVE -->
+      <div id="tab-stats" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-nautical-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">ด่านสูงสุดที่ไปถึง</div>
+            <div id="statMaxStage" class="text-lg font-mono font-bold text-emerald-400 mt-0.5">1</div>
+          </div>
+          <div class="bg-nautical-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">ศัตรูที่กำจัดทั้งหมด</div>
+            <div id="statTotalKills" class="text-lg font-mono font-bold text-rose-400 mt-0.5">0</div>
+          </div>
+          <div class="bg-nautical-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">เบรีสะสมทั้งหมด</div>
+            <div id="statTotalBerry" class="text-lg font-mono font-bold text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="bg-nautical-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">ผลปีศาจที่ปลดล็อก</div>
+            <div id="statFruitsCount" class="text-lg font-mono font-bold text-purple-400 mt-0.5">0 / 8</div>
+          </div>
+        </div>
+
+        <div class="bg-nautical-950/80 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">ระบบบันทึกข้อมูลอัตโนมัติ (Auto-Save)</div>
+            <div id="uiLastSaved" class="text-xs text-slate-400">บันทึกล่าสุด: กำลังทำงาน...</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnManualSave" class="btn-press px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300">
+              💾 บันทึกทันที
+            </button>
+            <button id="btnResetSave" class="btn-press px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300">
+              🗑️ ล้างเซฟเริ่มใหม่
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- CUSTOM MODAL (No alert/confirm) -->
+  <div id="customModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-nautical-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <span id="modalIcon" class="text-2xl">🏴‍☠️</span>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-100">แจ้งเตือน</h3>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-300 leading-relaxed"></div>
+      <div id="modalActions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-40 opacity-0 transition-opacity duration-300 bg-slate-800 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-2 rounded-full shadow-xl">
+    บันทึกเรียบร้อย
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * แกรนด์ไลน์ อู้งาน Idle (Grand Line Desk Idle)
+     * Complete Single-File Idle RPG Engine
+     * =========================================================================
+     */
+
+    // 1. WEB AUDIO SYNTH (Muted by default for work safety)
+    const AudioSys = {
+      ctx: null,
+      muted: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, type, dur, vol = 0.06, slide = null) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slide) o.frequency.exponentialRampToValueAtTime(slide, this.ctx.currentTime + dur);
+          g.gain.setValueAtTime(vol, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(); o.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      hit() { this.tone(170, 'triangle', 0.06, 0.05, 80); },
+      crit() { this.tone(540, 'square', 0.1, 0.05, 210); },
+      coin() { this.tone(920, 'sine', 0.08, 0.04, 1300); },
+      skill() { this.tone(260, 'sawtooth', 0.25, 0.06, 720); },
+      haki() { this.tone(95, 'sawtooth', 0.45, 0.08, 45); },
+      upg() { this.tone(440, 'sine', 0.1, 0.05, 660); }
+    };
+
+    // 2. STATIC GAME DATA (One Piece Themed)
+    const SAVE_KEY = 'grand_line_desk_idle_v1';
+
+    const SEAS = [
+      { name: 'อีสต์บลู', skyTop: '#071526', skyBot: '#0f2942', sea: '#0b2239' },
+      { name: 'แกรนด์ไลน์', skyTop: '#0d102b', skyBot: '#1c244f', sea: '#101d3b' },
+      { name: 'โลกใหม่ (New World)', skyTop: '#1c0c1b', skyBot: '#33152c', sea: '#1e1026' }
+    ];
+
+    const MOBS = [
+      { name: 'โจรสลัดฝึกหัด', color: '#64748b', hat: '#ef4444' },
+      { name: 'ทหารเรือลาดตระเวน', color: '#e2e8f0', hat: '#3b82f6' },
+      { name: 'มนุษย์เงือกนักสู้', color: '#38bdf8', hat: '#0284c7' },
+      { name: 'เจ้าหน้าที่บาร็อกเวิร์คส์', color: '#fbbf24', hat: '#78350f' },
+      { name: 'ทหารมังกรฟ้า CP', color: '#f8fafc', hat: '#1e293b' },
+      { name: 'ลูกสมุนกลุ่มร้อยอสูร', color: '#a855f7', hat: '#4c1d95' }
+    ];
+
+    const BOSSES = [
+      { name: 'อาร์ลอง (Arlong)', bounty: 20000000, color: '#38bdf8', accent: '#f43f5e' },
+      { name: 'คร็อกโคไดล์ (Crocodile)', bounty: 81000000, color: '#d97706', accent: '#fbbf24' },
+      { name: 'ก็อด เอเนล (Enel)', bounty: 500000000, color: '#fde047', accent: '#38bdf8' },
+      { name: 'ร็อบ ลุจจิ (Rob Lucci)', bounty: 600000000, color: '#f59e0b', accent: '#1e293b' },
+      { name: 'โดฟลามิงโก้ (Doflamingo)', bounty: 340000000, color: '#f472b6', accent: '#ffffff' },
+      { name: 'คาตาคุริ (Katakuri)', bounty: 1057000000, color: '#a855f7', accent: '#f43f5e' },
+      { name: 'ไคโด ร้อยอสูร (Kaido)', bounty: 4611100000, color: '#0284c7', accent: '#ef4444' },
+      { name: 'บิ๊กมัม (Big Mom)', bounty: 4388000000, color: '#ec4899', accent: '#fde047' },
+      { name: 'หนวดดำ (Blackbeard)', bounty: 3996000000, color: '#334155', accent: '#7e22ce' }
+    ];
+
+    // 3. CLASS SYSTEM (ระบบอาชีพ)
+    const CLASSES = [
+      { id: 'captain', name: 'กัปตัน (Captain)', icon: '🏴‍☠️', cost: 0, desc: 'สมดุลทุกด้าน • เพิ่มเบรีและค่าหัว +20%' },
+      { id: 'swordsman', name: 'นักดาบ (Swordsman)', icon: '⚔️', cost: 400, desc: 'โอกาสคริ +15% • โบนัส ATK +35% เมื่อถืออาวุธดาบ' },
+      { id: 'sniper', name: 'สไนเปอร์ (Sniper)', icon: '🎯', cost: 600, desc: 'ความเร็วโจมตี +35% • เบรีดรอปเพิ่ม +30%' },
+      { id: 'martial', name: 'นักสู้ขาไฟ (Martial Artist)', icon: '🦵', cost: 900, desc: 'โอกาสตีเบิ้ล 2 ฮิต 30% • ฟื้นฟู HP ไวขึ้น 2 เท่า' },
+      { id: 'cyborg', name: 'ต้นหน/ไซบอร์ก (Navigator/Cyborg)', icon: '🤖', cost: 1400, desc: 'ลดคูลดาวน์สกิล 30% • สกิลผลปีศาจแรงขึ้น +40%' }
+    ];
+
+    // 4. DEVIL FRUIT SYSTEM (ระบบผลปีศาจ)
+    const FRUITS = [
+      { id: 'gomu', name: 'ผลโกมุ โกมุ (Gomu Gomu)', type: 'พารามีเซีย', rarity: 'Common', weight: 30, icon: '🥊', aura: '#f43f5e', skillName: 'หมัดยางยืดปืนกล (Gatling)', cd: 8, desc: 'รัวหมัดยางยืด 6 ฮิตต่อเนื่อง (รวม 4.8x ATK)' },
+      { id: 'mera', name: 'ผลเมระ เมระ (Mera Mera)', type: 'โรเกีย', rarity: 'Rare', weight: 20, icon: '🔥', aura: '#f97316', skillName: 'หมัดอัคคี (Hiken)', cd: 10, desc: 'ยิงหมัดไฟยักษ์ 4.5x ATK + เผาไหม้ต่อเนื่อง 5 วิ' },
+      { id: 'hie', name: 'ผลฮิเอะ ฮิเอะ (Hie Hie)', type: 'โรเกีย', rarity: 'Rare', weight: 18, icon: '❄️', aura: '#38bdf8', skillName: 'ไอซ์เอจ (Ice Age)', cd: 11, desc: 'ดาเมจน้ำแข็ง 4.2x ATK + แช่แข็งศัตรู 2.5 วิ' },
+      { id: 'pika', name: 'ผลพิกะ พิกะ (Pika Pika)', type: 'โรเกีย', rarity: 'Epic', weight: 12, icon: '⚡', aura: '#facc15', skillName: 'ลำแสงยาสะกะนิ', cd: 10, desc: 'ยิงเลเซอร์แสงรัวๆ 5.5x ATK • พาสซีฟ: ตีไว +30%' },
+      { id: 'ope', name: 'ผลโอเปะ โอเปะ (Ope Ope)', type: 'พารามีเซีย', rarity: 'Epic', weight: 10, icon: '💠', aura: '#22d3ee', skillName: 'ROOM: แกมม่าไนฟ์', cd: 13, desc: 'สร้างโดมฟ้าฟันเจาะเกราะ 5x ATK + 12% MaxHP ศัตรู & ดูดเลือด 35%' },
+      { id: 'gura', name: 'ผลกุระ กุระ (Gura Gura)', type: 'พารามีเซีย', rarity: 'Legendary', weight: 5, icon: '💥', aura: '#e2e8f0', skillName: 'คลื่นแผ่นดินไหว (Quake)', cd: 14, desc: 'สั่นหน้าจอทำดาเมจมหาศาล 8.5x ATK + สตั๊น 2 วิ' },
+      { id: 'uo', name: 'ผลอุโอะ อุโอะ โมเดลมังกรฟ้า', type: 'โซออนมายา', rarity: 'Legendary', weight: 3.5, icon: '🐉', aura: '#0ea5e9', skillName: 'โบโร่ เบรธ (Boro Breath)', cd: 14, desc: 'พ่นลำแสงไฟมังกร 9x ATK • พาสซีฟ: HP & ATK +35%' },
+      { id: 'nika', name: 'ผลฮิโตะ ฮิโตะ โมเดลนิกะ', type: 'โซออนมายา', rarity: 'Mythic', weight: 1.5, icon: '☁️', aura: '#ffffff', skillName: 'เกียร์ 5: บาจลัง กัน', cd: 15, desc: 'หมัดยักษ์ 12x ATK + บัฟเกียร์ 5 (ATK & ASPD x1.6 นาน 6 วิ)' }
+    ];
+
+    // 5. WEAPON SYSTEM (ระบบอาวุธ)
+    const WEAPONS = [
+      { id: 'pipe', name: 'ท่อเหล็ก (Iron Pipe)', rarity: 'Common', category: 'blunt', cost: 0, atk: 5, crit: 0, aspd: 0, hp: 0, berry: 0, color: '#94a3b8', desc: 'อาวุธเริ่มต้นสารพัดประโยชน์' },
+      { id: 'kabuto', name: 'หนังสติ๊กคาบูโตะ (Kabuto)', rarity: 'Uncommon', category: 'ranged', cost: 250, atk: 14, crit: 5, aspd: 0.25, hp: 0, berry: 0.15, color: '#4ade80', desc: 'สายยิง: ตีไวขึ้น + เบรีดรอป +15%' },
+      { id: 'clima', name: 'กระบองคุริมะแทคท์ (Clima-Tact)', rarity: 'Rare', category: 'staff', cost: 750, atk: 28, crit: 6, aspd: 0.1, hp: 0, berry: 0, skillMult: 0.25, color: '#38bdf8', desc: 'สายสกิล: ดาเมจสกิลผลปีศาจแรงขึ้น +25%' },
+      { id: 'wado', name: 'ดาบวาโด อิจิมอนจิ', rarity: 'Rare', category: 'sword', cost: 1600, atk: 48, crit: 12, aspd: 0.15, hp: 0, berry: 0, color: '#f8fafc', desc: 'ดาบชั้นดี: ATK และโอกาสคริสูง' },
+      { id: 'enma', name: 'ดาบเอ็นมะ (Enma)', rarity: 'Epic', category: 'sword', cost: 5500, atk: 125, crit: 18, aspd: 0.2, hp: 0, berry: 0, critDmg: 0.5, color: '#c084fc', desc: 'ดาบดูดฮาคิ: ATK มหาศาล + แรงคริ +50%' },
+      { id: 'mura', name: 'ง้าวมุราคุโมกิริ', rarity: 'Epic', category: 'heavy', cost: 12000, atk: 210, crit: 10, aspd: 0, hp: 450, berry: 0, color: '#cbd5e1', desc: '1 ใน 12 ดาบชั้นเลิศ: ATK + HP มหาศาล' },
+      { id: 'hassaikai', name: 'กระบองหนามฮัซไค', rarity: 'Legendary', category: 'heavy', cost: 35000, atk: 480, crit: 15, aspd: 0, hp: 900, berry: 0, stunChance: 0.18, color: '#f59e0b', desc: 'อาวุธจักรพรรดิ: ดาเมจหนัก + โอกาสสตั๊น 18%' },
+      { id: 'yoru', name: 'ดาบดำโยรุ (Yoru)', rarity: 'Mythic', category: 'sword', cost: 120000, atk: 1150, crit: 30, aspd: 0.35, hp: 500, berry: 0, critDmg: 0.8, color: '#e11d48', desc: 'สุดยอด 12 ดาบชั้นเลิศ: ATK & Crit สูงสุดในเกม' }
+    ];
+
+    // 6. HAKI & BASIC UPGRADES
+    const HAKI_UPGRADES = [
+      { id: 'atk', name: 'ฝึกพลังโจมตี (ATK)', icon: '💪', desc: 'เพิ่มพลังโจมตีพื้นฐาน', baseCost: 15, mult: 1.40 },
+      { id: 'hp', name: 'ฝึกพลังชีวิต (HP)', icon: '❤️', desc: 'เพิ่มเลือดสูงสุดและอัตราฟื้นฟู', baseCost: 15, mult: 1.38 },
+      { id: 'aspd', name: 'ฝึกความเร็ว (ASPD)', icon: '💨', desc: 'เพิ่มความเร็วโจมตี (สูงสุด Lv.30)', baseCost: 25, mult: 1.52, maxLv: 30 },
+      { id: 'buso', name: 'ฮาคิเกราะ (Busoshoku)', icon: '🛡️', desc: 'เพิ่ม ATK +12%/Lv และเจาะเกราะบอส', baseCost: 45, mult: 1.55 },
+      { id: 'kenbun', name: 'ฮาคิสังเกต (Kenbunshoku)', icon: '👁️', desc: 'เพิ่มโอกาสคริ +2% & หลบหลีก +1.5%/Lv', baseCost: 45, mult: 1.55, maxLv: 25 },
+      { id: 'haoshoku', name: 'ฮาคิราชันย์ (Haoshoku)', icon: '👑', desc: 'ปลดล็อก/อัปแรงสกิลคลื่นราชันย์ (สตั๊น + ลด %HP)', baseCost: 120, mult: 1.75, maxLv: 20 }
+    ];
+
+    const RARITY_STYLE = {
+      Common: 'text-slate-300 border-slate-600 bg-slate-800/60',
+      Uncommon: 'text-emerald-300 border-emerald-500/40 bg-emerald-950/50',
+      Rare: 'text-sky-300 border-sky-500/40 bg-sky-950/50',
+      Epic: 'text-purple-300 border-purple-500/40 bg-purple-950/50',
+      Legendary: 'text-amber-300 border-amber-500/50 bg-amber-950/50',
+      Mythic: 'text-rose-300 border-rose-500/60 bg-rose-950/60'
+    };
+
+    // 7. STATE MANAGEMENT
+    function createDefaultState() {
+      return {
+        berry: 0,
+        bounty: 30000000,
+        essence: 3, // Start with 3 essence so player can try Devil Fruit Gacha right away!
+        stage: 1,
+        wave: 0,
+        upgrades: { atk: 1, hp: 1, aspd: 0, buso: 0, kenbun: 0, haoshoku: 0 },
+        activeClass: 'captain',
+        unlockedClasses: ['captain'],
+        equippedFruit: null,
+        unlockedFruits: {}, // { gomu: 1, mera: 2 } -> value is Awakening Level
+        equippedWeapon: 'pipe',
+        unlockedWeapons: { pipe: 0 }, // value is enhance level (+0, +1...)
+        gachaCount: 0,
+        autoSkill: false,
+        autoUpgrade: false,
+        speed: 1,
+        stats: { maxStage: 1, totalKills: 0, totalBerry: 0 },
+        lastSaved: Date.now()
+      };
+    }
+
+    let state = createDefaultState();
+
+    const rt = {
+      heroHp: 100,
+      heroAtkTimer: 0,
+      heroLunge: 0,
+      heroSlash: 0,
+      walkPhase: 0,
+      gear5Timer: 0,
+      enemy: { name: '', hp: 40, maxHp: 40, atk: 4, isBoss: false, bounty: 5000000, color: '#64748b', hat: '#ef4444', hitFlash: 0, knockback: 0, stun: 0, burnTimer: 0, burnDps: 0, atkTimer: 0 },
+      fruitCd: 0,
+      hakiCd: 0,
+      shake: 0,
+      bgScroll: 0,
+      autoUpgTimer: 0,
+      isStealth: false,
+      floatingTexts: [],
+      particles: [],
+      effects: []
+    };
+
+    // 8. STAT CALCULATORS
+    function fmt(n) {
+      if (n < 1000) return Math.floor(n).toLocaleString();
+      const s = ['', 'K', 'M', 'B', 'T', 'Qa'];
+      const t = Math.floor(Math.log10(Math.abs(n)) / 3);
+      if (t <= 0) return Math.floor(n).toString();
+      const v = n / Math.pow(10, t * 3);
+      return v.toFixed(v < 10 ? 2 : 1) + (s[t] || `e${t * 3}`);
+    }
+
+    function getWeaponObj() { return WEAPONS.find(w => w.id === state.equippedWeapon) || WEAPONS[0]; }
+    function getFruitObj() { return state.equippedFruit ? FRUITS.find(f => f.id === state.equippedFruit) : null; }
+
+    function getWeaponStatMult(id) {
+      const enh = state.unlockedWeapons[id] || 0;
+      return 1 + enh * 0.25;
+    }
+
+    function getMaxHp() {
+      const w = getWeaponObj();
+      const wHp = (w.hp || 0) * getWeaponStatMult(w.id);
+      let hp = 100 + (state.upgrades.hp - 1) * 35 + Math.pow(state.upgrades.hp, 1.35) * 12 + wHp;
+      if (state.equippedFruit === 'uo') hp *= 1.35;
+      return Math.floor(hp);
+    }
+
+    function getHeroAtk() {
+      const w = getWeaponObj();
+      const wAtk = w.atk * getWeaponStatMult(w.id);
+      let base = 8 + (state.upgrades.atk - 1) * 6 + Math.pow(state.upgrades.atk, 1.35) * 2 + wAtk;
+      // Busoshoku Haki
+      base *= (1 + state.upgrades.buso * 0.12);
+      // Class Passive: Swordsman +35% with sword
+      if (state.activeClass === 'swordsman' && w.category === 'sword') base *= 1.35;
+      // Fruit Passive: Uo Uo +35%
+      if (state.equippedFruit === 'uo') base *= 1.35;
+      // Gear 5 Buff
+      if (rt.gear5Timer > 0) base *= 1.6;
+      return Math.floor(base);
+    }
+
+    function getHeroAspd() {
+      const w = getWeaponObj();
+      let aspd = 1.0 + state.upgrades.aspd * 0.08 + (w.aspd || 0);
+      if (state.activeClass === 'sniper') aspd *= 1.35;
+      if (state.equippedFruit === 'pika') aspd *= 1.30;
+      if (rt.gear5Timer > 0) aspd *= 1.6;
+      return Math.min(7.5, aspd);
+    }
+
+    function getCritChance() {
+      const w = getWeaponObj();
+      let c = 5 + state.upgrades.kenbun * 2 + (w.crit || 0);
+      if (state.activeClass === 'swordsman') c += 15;
+      return Math.min(95, c);
+    }
+
+    function getCritMult() {
+      const w = getWeaponObj();
+      return 2.2 + (w.critDmg || 0);
+    }
+
+    function getDodgeChance() {
+      return Math.min(55, state.upgrades.kenbun * 1.5);
+    }
+
+    function getBerryMult() {
+      const w = getWeaponObj();
+      let m = 1 + (w.berry || 0);
+      if (state.activeClass === 'captain') m += 0.20;
+      if (state.activeClass === 'sniper') m += 0.30;
+      return m;
+    }
+
+    function getCdMult() {
+      return state.activeClass === 'cyborg' ? 0.7 : 1.0;
+    }
+
+    function getFruitSkillMult() {
+      const f = getFruitObj();
+      const w = getWeaponObj();
+      if (!f) return 1;
+      const awakeLv = state.unlockedFruits[f.id] || 1;
+      let m = 1 + (awakeLv - 1) * 0.35;
+      if (state.activeClass === 'cyborg') m *= 1.4;
+      if (w.skillMult) m *= (1 + w.skillMult);
+      return m;
+    }
+
+    function getTotalDps() {
+      const atk = getHeroAtk();
+      const aspd = getHeroAspd();
+      const crit = getCritChance() / 100;
+      let dps = atk * aspd * (1 + crit * (getCritMult() - 1));
+      if (state.activeClass === 'martial') dps *= 1.3;
+      return Math.floor(dps);
+    }
+
+    function getUpgCost(def) {
+      return Math.floor(def.baseCost * Math.pow(def.mult, state.upgrades[def.id]));
+    }
+
+    function getGachaBerryCost() {
+      return Math.floor(500 * Math.pow(1.45, state.gachaCount));
+    }
+
+    // 9. COMBAT & STAGE LOGIC
+    function spawnEnemy() {
+      const isBoss = (state.stage % 5 === 0);
+      const baseHp = 35 * Math.pow(1.38, state.stage - 1);
+      const maxHp = Math.floor(isBoss ? baseHp * 4.5 : baseHp);
+      const atk = Math.max(2, Math.floor((3 + state.stage * 1.6) * Math.pow(1.18, state.stage - 1) * (isBoss ? 1.7 : 1)));
+
+      if (isBoss) {
+        const b = BOSSES[(Math.floor(state.stage / 5) - 1) % BOSSES.length];
+        rt.enemy = { name: b.name, hp: maxHp, maxHp, atk, isBoss: true, bounty: b.bounty, color: b.color, hat: b.accent, hitFlash: 0, knockback: 0, stun: 0, burnTimer: 0, burnDps: 0, atkTimer: 0 };
+      } else {
+        const m = MOBS[(state.stage + state.wave) % MOBS.length];
+        rt.enemy = { name: m.name, hp: maxHp, maxHp, atk, isBoss: false, bounty: 3000000 + state.stage * 1500000, color: m.color, hat: m.hat, hitFlash: 0, knockback: 0, stun: 0, burnTimer: 0, burnDps: 0, atkTimer: 0 };
+      }
+      rt.heroHp = Math.min(getMaxHp(), rt.heroHp + getMaxHp() * 0.25);
+      updateHUD();
+    }
+
+    function dealDamage(amount, isCrit = false, color = '#f8fafc', label = '') {
+      if (rt.enemy.hp <= 0) return;
+      rt.enemy.hp = Math.max(0, rt.enemy.hp - amount);
+      rt.enemy.hitFlash = 0.12;
+      rt.enemy.knockback = isCrit ? 12 : 6;
+
+      const ep = getEnemyPos();
+      rt.floatingTexts.push({
+        x: ep.x + (Math.random() * 44 - 22),
+        y: ep.y - 40 + (Math.random() * 14 - 7),
+        vy: -55,
+        text: (label ? label + ' ' : '') + (isCrit ? 'CRIT! ' : '') + fmt(amount),
+        color: isCrit ? '#fbbf24' : color,
+        size: isCrit ? 20 : 15,
+        life: 0.85, maxLife: 0.85
+      });
+
+      if (isCrit) AudioSys.crit(); else AudioSys.hit();
+
+      if (rt.enemy.hp <= 0) onEnemyDefeated();
+      updateCombatBars();
+    }
+
+    function onEnemyDefeated() {
+      const isBoss = rt.enemy.isBoss;
+      const baseBerry = (12 + state.stage * 5) * Math.pow(1.24, state.stage - 1);
+      const reward = Math.floor((isBoss ? baseBerry * 5.5 : baseBerry) * getBerryMult());
+
+      state.berry += reward;
+      state.stats.totalBerry += reward;
+      state.stats.totalKills += 1;
+
+      const bountyGain = Math.floor((isBoss ? 25000000 : 1500000) * (1 + state.stage * 0.15) * (state.activeClass === 'captain' ? 1.2 : 1));
+      state.bounty += bountyGain;
+
+      const ep = getEnemyPos();
+      rt.floatingTexts.push({ x: ep.x, y: ep.y - 60, vy: -35, text: `+฿${fmt(reward)}`, color: '#fde047', size: 15, life: 1.0, maxLife: 1.0 });
+
+      if (isBoss) {
+        const essGain = 1 + Math.floor(state.stage / 15);
+        state.essence += essGain;
+        rt.floatingTexts.push({ x: ep.x, y: ep.y - 80, vy: -30, text: `+${essGain} 🍇แก่นผลปีศาจ!`, color: '#c084fc', size: 15, life: 1.3, maxLife: 1.3 });
+        state.stage += 1;
+        state.wave = 0;
+      } else {
+        state.wave += 1;
+        if (state.wave >= 5) {
+          state.stage += 1;
+          state.wave = 0;
+        }
+      }
+
+      if (state.stage > state.stats.maxStage) state.stats.maxStage = state.stage;
+      AudioSys.coin();
+      spawnEnemy();
+      renderActiveTab();
+    }
+
+    // 10. ACTIVE SKILLS (Devil Fruit & Conqueror's Haki)
+    function castFruitSkill() {
+      const f = getFruitObj();
+      if (!f || rt.fruitCd > 0) return;
+
+      rt.fruitCd = f.cd * getCdMult();
+      const atk = getHeroAtk();
+      const mult = getFruitSkillMult();
+      const ep = getEnemyPos();
+      AudioSys.skill();
+
+      if (f.id === 'gomu') {
+        // 6 rapid hits
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            if (rt.enemy.hp > 0) {
+              rt.effects.push({ type: 'fist', x: ep.x - 20 + Math.random() * 40, y: ep.y - 25 + Math.random() * 25, life: 0.25, maxLife: 0.25, color: '#f43f5e' });
+              dealDamage(Math.floor(atk * 0.8 * mult), false, '#fb7185');
+            }
+          }, i * 80);
+        }
+      } else if (f.id === 'mera') {
+        rt.effects.push({ type: 'fire', x: ep.x, y: ep.y - 20, life: 0.55, maxLife: 0.55 });
+        dealDamage(Math.floor(atk * 4.5 * mult), true, '#f97316', '🔥');
+        rt.enemy.burnTimer = 5;
+        rt.enemy.burnDps = Math.floor(atk * 0.9 * mult);
+      } else if (f.id === 'hie') {
+        rt.effects.push({ type: 'ice', x: ep.x, y: ep.y - 20, life: 0.65, maxLife: 0.65 });
+        dealDamage(Math.floor(atk * 4.2 * mult), false, '#38bdf8', '❄️');
+        rt.enemy.stun = Math.max(rt.enemy.stun, 2.5);
+      } else if (f.id === 'pika') {
+        for (let i = 0; i < 5; i++) {
+          rt.effects.push({ type: 'laser', x: ep.x + (Math.random() * 40 - 20), y: ep.y - 20, life: 0.35 + i * 0.06, maxLife: 0.35 + i * 0.06 });
+        }
+        dealDamage(Math.floor(atk * 5.5 * mult), true, '#facc15', '⚡');
+      } else if (f.id === 'ope') {
+        rt.effects.push({ type: 'room', x: ep.x, y: ep.y - 20, life: 0.8, maxLife: 0.8 });
+        const dmg = Math.floor(atk * 5 * mult + rt.enemy.maxHp * 0.12);
+        dealDamage(dmg, true, '#22d3ee', 'ROOM!');
+        rt.heroHp = Math.min(getMaxHp(), rt.heroHp + getMaxHp() * 0.35);
+      } else if (f.id === 'gura') {
+        rt.shake = 0.55;
+        rt.effects.push({ type: 'quake', x: ep.x, y: ep.y - 20, life: 0.6, maxLife: 0.6 });
+        dealDamage(Math.floor(atk * 8.5 * mult), true, '#e2e8f0', '💥QUAKE');
+        rt.enemy.stun = Math.max(rt.enemy.stun, 2.0);
+      } else if (f.id === 'uo') {
+        rt.shake = 0.35;
+        rt.effects.push({ type: 'boro', x: ep.x, y: ep.y - 25, life: 0.65, maxLife: 0.65 });
+        dealDamage(Math.floor(atk * 9.0 * mult), true, '#38bdf8', '🐉BORO');
+      } else if (f.id === 'nika') {
+        rt.shake = 0.6;
+        rt.gear5Timer = 6.0;
+        rt.effects.push({ type: 'bajrang', x: ep.x, y: ep.y - 20, life: 0.75, maxLife: 0.75 });
+        dealDamage(Math.floor(atk * 12.0 * mult), true, '#ffffff', '☁️GEAR 5');
+      }
+      updateSkillButtons();
+    }
+
+    function castHakiSkill() {
+      if (state.upgrades.haoshoku <= 0 || rt.hakiCd > 0) return;
+      rt.hakiCd = 16 * getCdMult();
+      rt.shake = 0.4;
+      AudioSys.haki();
+
+      const hpPos = getHeroPos();
+      rt.effects.push({ type: 'haki', x: hpPos.x, y: hpPos.y - 25, life: 0.7, maxLife: 0.7 });
+
+      const pct = Math.min(0.35, 0.08 + state.upgrades.haoshoku * 0.015);
+      const dmg = Math.floor(getHeroAtk() * (3 + state.upgrades.haoshoku * 0.8) + rt.enemy.maxHp * pct);
+      rt.enemy.stun = Math.max(rt.enemy.stun, 2.2);
+      dealDamage(dmg, true, '#e11d48', '👑ฮาคิราชันย์');
+      updateSkillButtons();
+    }
+
+    // 11. GACHA, WEAPONS, CLASSES, UPGRADES
+    function rollFruit(useEssence) {
+      if (useEssence) {
+        if (state.essence < 3) return showToast('❌ แก่นผลปีศาจไม่พอ (ต้องการ 3 แก่น)');
+        state.essence -= 3;
+      } else {
+        const cost = getGachaBerryCost();
+        if (state.berry < cost) return showToast('❌ เบรีไม่พอสำหรับสุ่มผลปีศาจ');
+        state.berry -= cost;
+        state.gachaCount += 1;
+      }
+
+      const totalW = FRUITS.reduce((a, b) => a + b.weight, 0);
+      let r = Math.random() * totalW;
+      let picked = FRUITS[0];
+      for (const f of FRUITS) {
+        r -= f.weight;
+        if (r <= 0) { picked = f; break; }
+      }
+
+      const alreadyOwned = !!state.unlockedFruits[picked.id];
+      if (alreadyOwned) {
+        state.essence += 2;
+        openModal(picked.icon, `ได้ผลซ้ำ: ${picked.name}`, `คุณมีผลนี้อยู่แล้ว! ระบบเปลี่ยนเป็น <span class="text-purple-300 font-bold">+2 แก่นผลปีศาจ</span> สำหรับปลุกพลังตื่นรู้`, [{ text: 'ตกลง', cls: 'bg-purple-600 hover:bg-purple-500 text-white font-bold', onClick: closeModal }]);
+      } else {
+        state.unlockedFruits[picked.id] = 1;
+        if (!state.equippedFruit) state.equippedFruit = picked.id;
+        openModal(picked.icon, `ยินดีด้วย! ได้รับ ${picked.name}`, `<span class="text-xs px-2 py-0.5 rounded border ${RARITY_STYLE[picked.rarity]}">${picked.type} • ${picked.rarity}</span><br><br>${picked.desc}`, [{ text: 'ยอดเยี่ยม!', cls: 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold', onClick: closeModal }]);
+      }
+
+      AudioSys.skill();
+      updateHUD();
+      updateSkillButtons();
+      renderActiveTab();
+    }
+
+    function buyUpgrade(id) {
+      const def = HAKI_UPGRADES.find(u => u.id === id);
+      if (!def) return;
+      if (def.maxLv && state.upgrades[id] >= def.maxLv) return;
+      const cost = getUpgCost(def);
+      if (state.berry < cost) return;
+      state.berry -= cost;
+      state.upgrades[id] += 1;
+      if (id === 'hp') rt.heroHp = Math.min(getMaxHp(), rt.heroHp + 40);
+      AudioSys.upg();
+      updateHUD();
+      updateSkillButtons();
+      renderActiveTab();
+    }
+
+    function tryAutoUpgrade() {
+      let best = null, bestCost = Infinity;
+      for (const def of HAKI_UPGRADES) {
+        if (def.maxLv && state.upgrades[def.id] >= def.maxLv) continue;
+        const c = getUpgCost(def);
+        if (c <= state.berry && c < bestCost) { bestCost = c; best = def; }
+      }
+      if (best) buyUpgrade(best.id);
+    }
+
+    // 12. CANVAS RENDERING (60fps Grand Line Ship Deck)
+    const canvas = document.getElementById('arenaCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 600, ch = 260;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cw = rect.width; ch = rect.height;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function getHeroPos() { return { x: cw * 0.25, y: ch * 0.77 }; }
+    function getEnemyPos() { return { x: cw * 0.74 + rt.enemy.knockback, y: ch * 0.77 }; }
+
+    canvas.addEventListener('pointerdown', () => {
+      const isCrit = Math.random() * 100 < getCritChance();
+      const dmg = Math.max(1, Math.floor(getHeroAtk() * 0.55 * (isCrit ? getCritMult() : 1)));
+      rt.heroLunge = 10; rt.heroSlash = 0.1;
+      dealDamage(dmg, isCrit, '#38bdf8');
+    });
+
+    function updateSim(dt) {
+      const gdt = dt * state.speed;
+      rt.bgScroll = (rt.bgScroll + gdt * 30) % 240;
+      rt.walkPhase += gdt * 6.5;
+
+      if (rt.heroLunge > 0) rt.heroLunge = Math.max(0, rt.heroLunge - dt * 95);
+      if (rt.heroSlash > 0) rt.heroSlash = Math.max(0, rt.heroSlash - dt);
+      if (rt.enemy.hitFlash > 0) rt.enemy.hitFlash = Math.max(0, rt.enemy.hitFlash - dt);
+      if (rt.enemy.knockback > 0) rt.enemy.knockback = Math.max(0, rt.enemy.knockback - dt * 65);
+      if (rt.shake > 0) rt.shake = Math.max(0, rt.shake - dt);
+      if (rt.gear5Timer > 0) rt.gear5Timer = Math.max(0, rt.gear5Timer - gdt);
+
+      // Passive HP Regen
+      const regenRate = state.activeClass === 'martial' ? 0.05 : 0.025;
+      rt.heroHp = Math.min(getMaxHp(), rt.heroHp + getMaxHp() * regenRate * gdt);
+
+      // Hero Auto Attack
+      const interval = 1 / getHeroAspd();
+      rt.heroAtkTimer += gdt;
+      if (rt.heroAtkTimer >= interval) {
+        rt.heroAtkTimer -= interval;
+        rt.heroLunge = 16; rt.heroSlash = 0.14;
+        const w = getWeaponObj();
+        const hits = (state.activeClass === 'martial' && Math.random() < 0.30) ? 2 : 1;
+        for (let h = 0; h < hits; h++) {
+          const isCrit = Math.random() * 100 < getCritChance();
+          const dmg = Math.floor(getHeroAtk() * (isCrit ? getCritMult() : 1));
+          dealDamage(dmg, isCrit, '#f8fafc', hits === 2 && h === 1 ? 'x2' : '');
+        }
+        if (w.stunChance && Math.random() < w.stunChance) {
+          rt.enemy.stun = Math.max(rt.enemy.stun, 1.2);
+        }
+      }
+
+      // Enemy Burn DoT
+      if (rt.enemy.burnTimer > 0) {
+        rt.enemy.burnTimer -= gdt;
+        if (Math.random() < gdt * 2) dealDamage(Math.max(1, Math.floor(rt.enemy.burnDps * 0.5)), false, '#f97316', '🔥');
+      }
+
+      // Enemy Attack
+      if (rt.enemy.stun > 0) {
+        rt.enemy.stun = Math.max(0, rt.enemy.stun - gdt);
+      } else {
+        rt.enemy.atkTimer += gdt;
+        if (rt.enemy.atkTimer >= 1.8) {
+          rt.enemy.atkTimer = 0;
+          if (Math.random() * 100 < getDodgeChance()) {
+            const hp = getHeroPos();
+            rt.floatingTexts.push({ x: hp.x, y: hp.y - 45, vy: -40, text: 'หลบได้!', color: '#38bdf8', size: 13, life: 0.7, maxLife: 0.7 });
+          } else {
+            rt.heroHp = Math.max(0, rt.heroHp - rt.enemy.atk);
+            if (rt.heroHp <= 0) {
+              // Revive gently on current stage (Work-friendly!)
+              rt.heroHp = getMaxHp();
+              rt.enemy.hp = rt.enemy.maxHp;
+              showToast('⚓ พักฟื้นบนเรือแล้วลุยต่อ!');
+            }
+            updateCombatBars();
+          }
+        }
+      }
+
+      // Cooldowns & Auto-Skill
+      let cdDirty = false;
+      if (rt.fruitCd > 0) { rt.fruitCd = Math.max(0, rt.fruitCd - gdt); cdDirty = true; }
+      if (rt.hakiCd > 0) { rt.hakiCd = Math.max(0, rt.hakiCd - gdt); cdDirty = true; }
+      if (state.autoSkill) {
+        if (state.equippedFruit && rt.fruitCd <= 0) castFruitSkill();
+        if (state.upgrades.haoshoku > 0 && rt.hakiCd <= 0) castHakiSkill();
+      }
+      if (cdDirty) updateSkillButtons();
+
+      // Auto-Upgrade
+      if (state.autoUpgrade) {
+        rt.autoUpgTimer += dt;
+        if (rt.autoUpgTimer >= 0.9) { rt.autoUpgTimer = 0; tryAutoUpgrade(); }
+      }
+
+      // Floating texts & effects
+      for (let i = rt.floatingTexts.length - 1; i >= 0; i--) {
+        const f = rt.floatingTexts[i];
+        f.y += f.vy * dt; f.life -= dt;
+        if (f.life <= 0) rt.floatingTexts.splice(i, 1);
+      }
+      for (let i = rt.effects.length - 1; i >= 0; i--) {
+        rt.effects[i].life -= dt;
+        if (rt.effects[i].life <= 0) rt.effects.splice(i, 1);
+      }
+    }
+
+    function drawArena() {
+      if (rt.isStealth) return;
+
+      ctx.save();
+      if (rt.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+      }
+
+      const sea = SEAS[Math.min(SEAS.length - 1, Math.floor((state.stage - 1) / 10))];
+      const grad = ctx.createLinearGradient(0, 0, 0, ch);
+      grad.addColorStop(0, sea.skyTop);
+      grad.addColorStop(1, sea.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Ocean waves background
+      const deckY = ch * 0.78;
+      ctx.fillStyle = sea.sea;
+      ctx.fillRect(0, deckY - 26, cw, 28);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= cw + 40; x += 20) {
+        const wy = deckY - 24 + Math.sin((x + rt.bgScroll * 1.5) * 0.04) * 4;
+        if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+
+      // Pirate Ship Wooden Deck
+      ctx.fillStyle = '#3b2416';
+      ctx.fillRect(0, deckY, cw, ch - deckY);
+      ctx.fillStyle = '#5c3822';
+      ctx.fillRect(0, deckY, cw, 5);
+      // Deck planks
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      for (let i = 0; i < 14; i++) {
+        const px = ((i * 80 - rt.bgScroll * 1.2) % (cw + 80) + (cw + 80)) % (cw + 80) - 40;
+        ctx.fillRect(px, deckY + 12, 42, 3);
+      }
+
+      // Draw Hero
+      const hp = getHeroPos();
+      const hx = hp.x + rt.heroLunge;
+      const hy = hp.y - Math.abs(Math.sin(rt.walkPhase)) * 4;
+      const fruit = getFruitObj();
+      const w = getWeaponObj();
+
+      // Devil Fruit Aura
+      if (fruit) {
+        ctx.strokeStyle = rt.gear5Timer > 0 ? '#ffffff' : fruit.aura;
+        ctx.globalAlpha = 0.45 + Math.sin(rt.walkPhase * 2) * 0.2;
+        ctx.lineWidth = rt.gear5Timer > 0 ? 4 : 2.5;
+        ctx.beginPath();
+        ctx.arc(hx, hy - 22, 26 + Math.sin(rt.walkPhase * 2) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Hero Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(hx, deckY + 4, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Hero Body (Red vest / Gear 5 White)
+      ctx.fillStyle = rt.gear5Timer > 0 ? '#f8fafc' : '#dc2626';
+      ctx.fillRect(hx - 10, hy - 24, 20, 20);
+      // Head
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(hx, hy - 32, 11, 0, Math.PI * 2); ctx.fill();
+      // Straw Hat!
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(hx, hy - 35, 11.5, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillRect(hx - 16, hy - 36, 32, 3.5);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(hx - 11, hy - 38, 22, 2.5);
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(hx + 3, hy - 32, 3, 3.5);
+
+      // Equipped Weapon
+      ctx.save();
+      ctx.translate(hx + 10, hy - 16);
+      ctx.rotate(rt.heroSlash > 0 ? 1.0 : -0.35);
+      ctx.fillStyle = w.color;
+      if (w.category === 'sword') {
+        ctx.fillRect(0, -28, 4.5, 28);
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(-3, -2, 10, 3);
+      } else if (w.category === 'heavy') {
+        ctx.fillRect(0, -32, 7, 32);
+      } else {
+        ctx.fillRect(0, -22, 4, 22);
+      }
+      ctx.restore();
+
+      // Slash Arc
+      if (rt.heroSlash > 0) {
+        ctx.strokeStyle = fruit ? fruit.aura : '#ffffff';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(hx + 24, hy - 18, 24, -0.9, 0.8); ctx.stroke();
+      }
+
+      // Draw Enemy
+      const ep = getEnemyPos();
+      const e = rt.enemy;
+      const sc = e.isBoss ? 1.4 : 1.0;
+      const ey = ep.y - Math.abs(Math.sin(rt.walkPhase * 0.7)) * 4;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(ep.x, deckY + 4, 18 * sc, 5 * sc, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(ep.x, ey);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+      ctx.beginPath(); ctx.roundRect(-15, -34, 30, 34, 7); ctx.fill();
+      // Hat / Crown
+      ctx.fillStyle = e.hat;
+      ctx.fillRect(-17, -38, 34, 7);
+      // Angry Eyes
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-9, -24, 5, 4);
+      ctx.fillRect(1, -24, 5, 4);
+      // Stun Indicator
+      if (e.stun > 0) {
+        ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('💫', 0, -45);
+      }
+      ctx.restore();
+
+      // Draw Skill Effects
+      for (const ef of rt.effects) {
+        const a = Math.max(0, ef.life / ef.maxLife);
+        ctx.save();
+        ctx.globalAlpha = a;
+        if (ef.type === 'room') {
+          ctx.strokeStyle = '#22d3ee'; ctx.fillStyle = 'rgba(34,211,238,0.18)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, 65 * (1.2 - a * 0.3), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (ef.type === 'haki') {
+          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, (1 - a) * cw * 0.7, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#000000'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, (1 - a) * cw * 0.65, 0, Math.PI * 2); ctx.stroke();
+        } else if (ef.type === 'fire' || ef.type === 'boro') {
+          ctx.fillStyle = ef.type === 'boro' ? '#38bdf8' : '#f97316';
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, 38 * (1.3 - a * 0.5), 0, Math.PI * 2); ctx.fill();
+        } else if (ef.type === 'ice') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(ef.x - 28, ef.y - 36, 56, 56);
+        } else if (ef.type === 'laser') {
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(ef.x - 140, 0); ctx.lineTo(ef.x, ef.y); ctx.stroke();
+        } else if (ef.type === 'quake' || ef.type === 'bajrang') {
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, 55 * (1.2 - a * 0.4), 0, Math.PI * 2); ctx.stroke();
+        } else if (ef.type === 'fist') {
+          ctx.fillStyle = ef.color;
+          ctx.beginPath(); ctx.arc(ef.x, ef.y, 12, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Floating Damage Texts
+      for (const ft of rt.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = `700 ${ft.size}px 'Kanit', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#070b14';
+        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      updateSim(dt);
+      drawArena();
+      requestAnimationFrame(loop);
+    }
+
+    // 13. UI RENDERING
+    let activeTab = 'haki';
+
+    function updateHUD() {
+      document.getElementById('uiBerry').textContent = fmt(state.berry);
+      document.getElementById('uiEssence').textContent = fmt(state.essence);
+      document.getElementById('uiBounty').textContent = '฿ ' + state.bounty.toLocaleString();
+      document.getElementById('uiDps').textContent = fmt(getTotalDps());
+
+      const cls = CLASSES.find(c => c.id === state.activeClass);
+      document.getElementById('uiClassBadge').textContent = cls ? cls.name.split(' ')[0] : 'กัปตัน';
+
+      const sea = SEAS[Math.min(SEAS.length - 1, Math.floor((state.stage - 1) / 10))];
+      document.getElementById('uiSeaBadge').textContent = sea.name;
+      document.getElementById('uiStageText').textContent = `ด่าน ${state.stage}`;
+      document.getElementById('uiWaveText').textContent = rt.enemy.isBoss ? 'BOSS' : `${state.wave}/5`;
+
+      const f = getFruitObj();
+      const w = getWeaponObj();
+      const wEnh = state.unlockedWeapons[w.id] || 0;
+      document.getElementById('uiEquippedFruitName').textContent = f ? `${f.name} (ตื่นรู้ Lv.${state.unlockedFruits[f.id]})` : 'ยังไม่กินผลปีศาจ';
+      document.getElementById('uiEquippedWeaponName').textContent = `${w.name}${wEnh > 0 ? ` +${wEnh}` : ''}`;
+
+      updateCombatBars();
+    }
+
+    function updateCombatBars() {
+      const maxHp = getMaxHp();
+      document.getElementById('uiHeroHpBar').style.width = `${Math.max(0, (rt.heroHp / maxHp) * 100)}%`;
+      document.getElementById('uiHeroHpText').textContent = `${fmt(rt.heroHp)} / ${fmt(maxHp)}`;
+
+      const e = rt.enemy;
+      document.getElementById('uiEnemyName').textContent = e.name;
+      document.getElementById('uiBossBadge').classList.toggle('hidden', !e.isBoss);
+      document.getElementById('uiEnemyBounty').textContent = `WANTED ฿ ${fmt(e.bounty)}`;
+      document.getElementById('uiEnemyHpBar').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+      document.getElementById('uiEnemyHpText').textContent = `${fmt(e.hp)} / ${fmt(e.maxHp)}`;
+    }
+
+    function updateSkillButtons() {
+      const f = getFruitObj();
+      const fCd = document.getElementById('uiFruitSkillCd');
+      if (!f) {
+        document.getElementById('uiFruitSkillIcon').textContent = '🍇';
+        document.getElementById('uiFruitSkillName').textContent = 'สกิลผลปีศาจ (ยังไม่มี)';
+        document.getElementById('uiFruitSkillStatus').textContent = 'ไปแท็บผลปีศาจเพื่อสุ่ม';
+        fCd.classList.add('hidden');
+      } else {
+        document.getElementById('uiFruitSkillIcon').textContent = f.icon;
+        document.getElementById('uiFruitSkillName').textContent = f.skillName;
+        if (rt.fruitCd > 0) {
+          fCd.classList.remove('hidden'); fCd.textContent = `${Math.ceil(rt.fruitCd)}s`;
+          document.getElementById('uiFruitSkillStatus').textContent = 'คูลดาวน์';
+        } else {
+          fCd.classList.add('hidden');
+          document.getElementById('uiFruitSkillStatus').textContent = 'พร้อมใช้งาน!';
+        }
+      }
+
+      const hCd = document.getElementById('uiHakiSkillCd');
+      const hBtn = document.getElementById('btnHakiSkill');
+      if (state.upgrades.haoshoku <= 0) {
+        document.getElementById('uiHakiSkillStatus').textContent = 'อัปฮาคิราชันย์ Lv.1 เพื่อปลดล็อก';
+        hCd.classList.add('hidden');
+        hBtn.classList.remove('haki-ready');
+      } else if (rt.hakiCd > 0) {
+        hCd.classList.remove('hidden'); hCd.textContent = `${Math.ceil(rt.hakiCd)}s`;
+        document.getElementById('uiHakiSkillStatus').textContent = 'คูลดาวน์';
+        hBtn.classList.remove('haki-ready');
+      } else {
+        hCd.classList.add('hidden');
+        document.getElementById('uiHakiSkillStatus').textContent = 'พร้อมปลดปล่อย!';
+        hBtn.classList.add('haki-ready');
+      }
+    }
+
+    function renderActiveTab() {
+      if (activeTab === 'haki') renderHakiTab();
+      else if (activeTab === 'fruits') renderFruitsTab();
+      else if (activeTab === 'weapons') renderWeaponsTab();
+      else if (activeTab === 'classes') renderClassesTab();
+      else if (activeTab === 'stats') renderStatsTab();
+    }
+
+    function renderHakiTab() {
+      const el = document.getElementById('tab-haki');
+      el.innerHTML = '';
+      HAKI_UPGRADES.forEach(def => {
+        const lv = state.upgrades[def.id];
+        const isMax = def.maxLv && lv >= def.maxLv;
+        const cost = getUpgCost(def);
+        const can = !isMax && state.berry >= cost;
+
+        const card = document.createElement('div');
+        card.className = 'bg-nautical-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-lg shrink-0">${def.icon}</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold text-slate-100 truncate">${def.name} <span class="text-[11px] font-mono text-amber-300">Lv.${lv}</span></div>
+              <div class="text-[11px] text-slate-400 truncate">${def.desc}</div>
+            </div>
+          </div>
+          <button data-upg="${def.id}" ${!can ? 'disabled' : ''} class="btn-press shrink-0 px-3 py-2 rounded-xl text-xs font-bold min-w-[78px] ${
+            isMax ? 'bg-slate-800 text-slate-500' : can ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800/80 text-slate-500'
+          }">${isMax ? 'MAX' : `฿ ${fmt(cost)}`}</button>
+        `;
+        el.appendChild(card);
+      });
+      el.querySelectorAll('button[data-upg]').forEach(b => b.addEventListener('click', () => buyUpgrade(b.dataset.upg)));
+    }
+
+    function renderFruitsTab() {
+      document.getElementById('uiGachaBerryCost').textContent = fmt(getGachaBerryCost());
+      const list = document.getElementById('fruitList');
+      list.innerHTML = '';
+
+      FRUITS.forEach(f => {
+        const lv = state.unlockedFruits[f.id] || 0;
+        const owned = lv > 0;
+        const eq = state.equippedFruit === f.id;
+        const awakeCost = lv * 2;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-3 border flex flex-col justify-between gap-2 ${eq ? 'bg-purple-950/40 border-purple-500/60' : 'bg-nautical-950/80 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xl">${f.icon}</div>
+              <div>
+                <div class="text-sm font-bold ${owned ? 'text-slate-100' : 'text-slate-500'}">${f.name}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border ${RARITY_STYLE[f.rarity]}">${f.type} • ${f.rarity}</span>
+                  ${owned ? `<span class="text-[10px] font-mono text-purple-300">ตื่นรู้ Lv.${lv}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 leading-snug"><span class="text-purple-300 font-medium">${f.skillName}:</span> ${f.desc}</div>
+          <div class="flex items-center gap-2 pt-1">
+            ${owned ? `
+              <button data-eq-fruit="${f.id}" ${eq ? 'disabled' : ''} class="btn-press flex-1 py-1.5 rounded-lg text-xs font-bold ${eq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+                ${eq ? '✅ กำลังใช้งาน' : 'สวมใส่ผลนี้'}
+              </button>
+              <button data-awake-fruit="${f.id}" ${state.essence < awakeCost ? 'disabled' : ''} class="btn-press px-3 py-1.5 rounded-lg text-xs font-bold ${state.essence >= awakeCost ? 'bg-purple-600 hover:bg-purple-500 text-white' : 'bg-slate-800 text-slate-500'}">
+                ปลุกพลัง (🍇${awakeCost})
+              </button>
+            ` : `<div class="text-[11px] text-slate-500 italic">🔒 ยังไม่ปลดล็อก (สุ่มได้จากตู้กาชาด้านบน)</div>`}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('button[data-eq-fruit]').forEach(b => b.addEventListener('click', () => {
+        state.equippedFruit = b.dataset.eqFruit;
+        rt.fruitCd = 0;
+        AudioSys.upg();
+        updateHUD(); updateSkillButtons(); renderFruitsTab();
+      }));
+
+      list.querySelectorAll('button[data-awake-fruit]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.awakeFruit;
+        const cost = (state.unlockedFruits[id] || 1) * 2;
+        if (state.essence < cost) return;
+        state.essence -= cost;
+        state.unlockedFruits[id] += 1;
+        AudioSys.skill();
+        showToast('✨ ปลุกพลังตื่นรู้สำเร็จ! สกิลแรงขึ้น +35%');
+        updateHUD(); renderFruitsTab();
+      }));
+    }
+
+    function renderWeaponsTab() {
+      const el = document.getElementById('tab-weapons');
+      el.innerHTML = '';
+
+      WEAPONS.forEach(w => {
+        const owned = state.unlockedWeapons[w.id] !== undefined;
+        const enh = state.unlockedWeapons[w.id] || 0;
+        const eq = state.equippedWeapon === w.id;
+        const enhCost = Math.floor(Math.max(40, w.cost * 0.35) * Math.pow(1.45, enh));
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-3 border flex flex-col justify-between gap-2 ${eq ? 'bg-amber-950/30 border-amber-500/50' : 'bg-nautical-950/80 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-slate-100">${w.name} ${owned && enh > 0 ? `<span class="text-amber-400 font-mono">+${enh}</span>` : ''}</div>
+              <span class="inline-block mt-0.5 text-[10px] px-1.5 py-0.5 rounded border ${RARITY_STYLE[w.rarity]}">${w.rarity}</span>
+            </div>
+            <div class="text-right font-mono text-xs text-emerald-400">ATK +${fmt(w.atk * getWeaponStatMult(w.id))}</div>
+          </div>
+          <div class="text-[11px] text-slate-400">${w.desc}</div>
+          <div class="flex items-center gap-2 pt-1">
+            ${owned ? `
+              <button data-eq-w="${w.id}" ${eq ? 'disabled' : ''} class="btn-press flex-1 py-1.5 rounded-lg text-xs font-bold ${eq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+                ${eq ? '✅ สวมใส่อยู่' : 'สวมใส่'}
+              </button>
+              <button data-enh-w="${w.id}" ${state.berry < enhCost ? 'disabled' : ''} class="btn-press px-3 py-1.5 rounded-lg text-xs font-bold ${state.berry >= enhCost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                ตีบวก (฿${fmt(enhCost)})
+              </button>
+            ` : `
+              <button data-buy-w="${w.id}" ${state.berry < w.cost ? 'disabled' : ''} class="btn-press w-full py-1.5 rounded-lg text-xs font-bold ${state.berry >= w.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                ซื้ออาวุธ (฿ ${fmt(w.cost)})
+              </button>
+            `}
+          </div>
+        `;
+        el.appendChild(card);
+      });
+
+      el.querySelectorAll('button[data-buy-w]').forEach(b => b.addEventListener('click', () => {
+        const w = WEAPONS.find(x => x.id === b.dataset.buyW);
+        if (!w || state.berry < w.cost) return;
+        state.berry -= w.cost;
+        state.unlockedWeapons[w.id] = 0;
+        state.equippedWeapon = w.id;
+        AudioSys.upg();
+        updateHUD(); renderWeaponsTab();
+      }));
+      el.querySelectorAll('button[data-eq-w]').forEach(b => b.addEventListener('click', () => {
+        state.equippedWeapon = b.dataset.eqW;
+        AudioSys.upg();
+        updateHUD(); renderWeaponsTab();
+      }));
+      el.querySelectorAll('button[data-enh-w]').forEach(b => b.addEventListener('click', () => {
+        const w = WEAPONS.find(x => x.id === b.dataset.enhW);
+        const enh = state.unlockedWeapons[w.id] || 0;
+        const cost = Math.floor(Math.max(40, w.cost * 0.35) * Math.pow(1.45, enh));
+        if (state.berry < cost) return;
+        state.berry -= cost;
+        state.unlockedWeapons[w.id] = enh + 1;
+        AudioSys.upg();
+        updateHUD(); renderWeaponsTab();
+      }));
+    }
+
+    function renderClassesTab() {
+      const el = document.getElementById('tab-classes');
+      el.innerHTML = '';
+
+      CLASSES.forEach(c => {
+        const owned = state.unlockedClasses.includes(c.id);
+        const active = state.activeClass === c.id;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-3.5 border flex items-center justify-between gap-3 ${active ? 'bg-sky-950/40 border-sky-500/60' : 'bg-nautical-950/80 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xl shrink-0">${c.icon}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-100">${c.name}</div>
+              <div class="text-[11px] text-slate-400">${c.desc}</div>
+            </div>
+          </div>
+          ${owned ? `
+            <button data-sel-cls="${c.id}" ${active ? 'disabled' : ''} class="btn-press shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">
+              ${active ? '✅ ใช้อยู่' : 'เปลี่ยนอาชีพ'}
+            </button>
+          ` : `
+            <button data-buy-cls="${c.id}" ${state.berry < c.cost ? 'disabled' : ''} class="btn-press shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${state.berry >= c.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+              ปลดล็อก (฿${fmt(c.cost)})
+            </button>
+          `}
+        `;
+        el.appendChild(card);
+      });
+
+      el.querySelectorAll('button[data-buy-cls]').forEach(b => b.addEventListener('click', () => {
+        const c = CLASSES.find(x => x.id === b.dataset.buyCls);
+        if (!c || state.berry < c.cost) return;
+        state.berry -= c.cost;
+        state.unlockedClasses.push(c.id);
+        state.activeClass = c.id;
+        AudioSys.upg();
+        showToast(`🧭 เปลี่ยนอาชีพเป็น ${c.name} แล้ว!`);
+        updateHUD(); renderClassesTab();
+      }));
+      el.querySelectorAll('button[data-sel-cls]').forEach(b => b.addEventListener('click', () => {
+        state.activeClass = b.dataset.selCls;
+        AudioSys.upg();
+        updateHUD(); renderClassesTab();
+      }));
+    }
+
+    function renderStatsTab() {
+      document.getElementById('statMaxStage').textContent = state.stats.maxStage;
+      document.getElementById('statTotalKills').textContent = fmt(state.stats.totalKills);
+      document.getElementById('statTotalBerry').textContent = fmt(state.stats.totalBerry);
+      document.getElementById('statFruitsCount').textContent = `${Object.keys(state.unlockedFruits).length} / ${FRUITS.length}`;
+    }
+
+    // 14. STEALTH MODE (BOSS KEY 'B')
+    let fakeTimer = null;
+    const FAKE_LOGS = [
+      '[INFO] Recalculated pivot table Q4_Summary (14ms)',
+      '[OK]   Synced 420 records to cloud ledger',
+      '[INFO] Memory usage stable at 4.1 GB',
+      '[INFO] Formula audit passed — 0 circular refs'
+    ];
+    function toggleStealth() {
+      rt.isStealth = !rt.isStealth;
+      document.getElementById('stealthOverlay').classList.toggle('hidden', !rt.isStealth);
+      if (rt.isStealth) {
+        document.title = 'Q4_Financial_Sync.xlsx — Monitor';
+        fakeTimer = setInterval(() => {
+          const cpu = (16 + Math.random() * 14).toFixed(1);
+          document.getElementById('fakeCpuText').textContent = `${cpu}%`;
+          document.getElementById('fakeCpuBar').style.width = `${cpu}%`;
+          const logs = document.getElementById('fakeLogs');
+          const d = document.createElement('div');
+          d.textContent = `${new Date().toTimeString().split(' ')[0]} ${FAKE_LOGS[Math.floor(Math.random() * FAKE_LOGS.length)]}`;
+          logs.appendChild(d);
+          if (logs.children.length > 14) logs.removeChild(logs.firstChild);
+        }, 1800);
+      } else {
+        document.title = 'แกรนด์ไลน์ อู้งาน Idle — Grand Line Desk Idle';
+        if (fakeTimer) clearInterval(fakeTimer);
+      }
+    }
+
+    // 15. SAVE / LOAD & OFFLINE REWARDS
+    function saveGame(showMsg = false) {
+      try {
+        state.lastSaved = Date.now();
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        document.getElementById('uiLastSaved').textContent = `บันทึกล่าสุด: ${new Date().toLocaleTimeString('th-TH')}`;
+        if (showMsg) showToast('💾 บันทึกข้อมูลเรียบร้อย!');
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        state = {
+          ...createDefaultState(),
+          ...p,
+          upgrades: { ...createDefaultState().upgrades, ...(p.upgrades || {}) },
+          stats: { ...createDefaultState().stats, ...(p.stats || {}) }
+        };
+
+        const awaySec = Math.floor((Date.now() - (state.lastSaved || Date.now())) / 1000);
+        if (awaySec >= 60) {
+          const cap = Math.min(awaySec, 86400);
+          const mins = Math.floor(cap / 60);
+          const berryPerSec = Math.max(3, (12 + state.stage * 5) * Math.pow(1.24, state.stage - 1) * getBerryMult() * 0.25);
+          const offBerry = Math.floor(berryPerSec * cap);
+          state.berry += offBerry;
+          state.stats.totalBerry += offBerry;
+          openModal('🌙', 'รางวัลออฟไลน์ (Offline Rewards)', `ระหว่างที่คุณไม่อยู่ <span class="text-sky-300 font-bold">${mins} นาที</span> กลุ่มโจรสลัดยังคงเดินเรือฟาร์มให้คุณ!<br><br><div class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-amber-300">🪙 เบรีที่ได้รับ: +฿ ${fmt(offBerry)}</div>`, [{ text: 'รับรางวัลเลย!', cls: 'bg-emerald-600 hover:bg-emerald-500 text-white font-bold', onClick: closeModal }]);
+        }
+      } catch (e) {}
+    }
+
+    // 16. MODAL & TOAST HELPERS
+    function openModal(icon, title, bodyHtml, btns) {
+      document.getElementById('modalIcon').textContent = icon;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      const act = document.getElementById('modalActions');
+      act.innerHTML = '';
+      btns.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = `btn-press px-4 py-2 rounded-xl text-xs sm:text-sm ${b.cls}`;
+        btn.textContent = b.text;
+        btn.addEventListener('click', b.onClick);
+        act.appendChild(btn);
+      });
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('customModal').classList.add('hidden'); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    // 17. BIND EVENTS & BOOT
+    function bindEvents() {
+      document.getElementById('btnFruitSkill').addEventListener('click', castFruitSkill);
+      document.getElementById('btnHakiSkill').addEventListener('click', castHakiSkill);
+      document.getElementById('btnGachaBerry').addEventListener('click', () => rollFruit(false));
+      document.getElementById('btnGachaEssence').addEventListener('click', () => rollFruit(true));
+
+      const tSkill = document.getElementById('toggleAutoSkill');
+      tSkill.checked = state.autoSkill;
+      tSkill.addEventListener('change', e => { state.autoSkill = e.target.checked; showToast(state.autoSkill ? '🤖 เปิดออโต้สกิลแล้ว' : 'ปิดออโต้สกิล'); });
+
+      const tUpg = document.getElementById('toggleAutoUpgrade');
+      tUpg.checked = state.autoUpgrade;
+      tUpg.addEventListener('change', e => { state.autoUpgrade = e.target.checked; showToast(state.autoUpgrade ? '🤖 เปิดออโต้อัปเกรดแล้ว' : 'ปิดออโต้อัปเกรด'); });
+
+      const btnSpeed = document.getElementById('btnSpeed');
+      btnSpeed.textContent = `⚡ ${state.speed}x`;
+      btnSpeed.addEventListener('click', () => {
+        state.speed = state.speed >= 3 ? 1 : state.speed + 1;
+        btnSpeed.textContent = `⚡ ${state.speed}x`;
+      });
+
+      const btnAudio = document.getElementById('btnAudio');
+      btnAudio.addEventListener('click', () => {
+        AudioSys.muted = !AudioSys.muted;
+        if (!AudioSys.muted) {
+          AudioSys.init(); AudioSys.upg();
+          btnAudio.textContent = '🔊 เปิดเสียง';
+          btnAudio.className = 'btn-press px-2.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-950/70 border border-emerald-500/40 text-emerald-300';
+        } else {
+          btnAudio.textContent = '🔇 ปิดเสียง';
+          btnAudio.className = 'btn-press px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-400';
+        }
+      });
+
+      document.getElementById('btnStealth').addEventListener('click', toggleStealth);
+      document.getElementById('stealthReturnBanner').addEventListener('click', toggleStealth);
+      window.addEventListener('keydown', e => {
+        if (e.key.toLowerCase() === 'b' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleStealth();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = 'tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-transparent text-slate-400 hover:text-slate-200';
+          });
+          btn.className = 'tab-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-t border-x border-slate-800 bg-nautical-900 text-amber-400';
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`tab-${activeTab}`).classList.remove('hidden');
+          renderActiveTab();
+        });
+      });
+
+      document.getElementById('btnManualSave').addEventListener('click', () => saveGame(true));
+      document.getElementById('btnResetSave').addEventListener('click', () => {
+        openModal('⚠️', 'ล้างเซฟเริ่มใหม่ทั้งหมด?', 'ความคืบหน้า เบรี ผลปีศาจ และอาวุธทั้งหมดจะถูกลบ คุณแน่ใจหรือไม่?', [
+          { text: 'ยกเลิก', cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+          { text: '🗑️ ล้างเซฟ', cls: 'bg-rose-600 text-white font-bold', onClick: () => {
+            localStorage.removeItem(SAVE_KEY);
+            state = createDefaultState();
+            rt.heroHp = getMaxHp();
+            spawnEnemy(); updateHUD(); updateSkillButtons(); renderActiveTab();
+            closeModal(); showToast('ล้างเซฟเรียบร้อย');
+          }}
+        ]);
+      });
+    }
+
+    window.onload = function () {
+      loadGame();
+      resizeCanvas();
+      rt.heroHp = getMaxHp();
+      bindEvents();
+      spawnEnemy();
+      updateHUD();
+      updateSkillButtons();
+      renderActiveTab();
+
+      setInterval(() => saveGame(false), 5000);
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
